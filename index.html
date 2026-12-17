@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F1E8">
+<title>2027 만다라트 계획표 · 9×9 목표 지도</title>
+<meta name="description" content="2027년 한 해의 핵심 목표·세부 목표 8개·실천 계획 64개를 9×9 만다라트로 펼쳐, 실천 횟수와 달성률을 기록하고 PC와 폰에서 실시간으로 함께 쓰는 계획표입니다.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+
+<!-- ============ 상단 바 ============ -->
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 36 36" focusable="false">
+          <rect x="0"  y="0"  width="11" height="11" rx="3" fill="#8FD1B5"/>
+          <rect x="12.5" y="0"  width="11" height="11" rx="3" fill="#9CC4EE"/>
+          <rect x="25" y="0"  width="11" height="11" rx="3" fill="#F0D27A"/>
+          <rect x="0"  y="12.5" width="11" height="11" rx="3" fill="#F1A9B8"/>
+          <rect x="12.5" y="12.5" width="11" height="11" rx="3" fill="#22304A"/>
+          <rect x="25" y="12.5" width="11" height="11" rx="3" fill="#B9A8EC"/>
+          <rect x="0"  y="25" width="11" height="11" rx="3" fill="#F6BC92"/>
+          <rect x="12.5" y="25" width="11" height="11" rx="3" fill="#8AD3D0"/>
+          <rect x="25" y="25" width="11" height="11" rx="3" fill="#B8CF7E"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <p class="brand-eyebrow">2027 MANDALART</p>
+        <h1>2027 만다라트 계획표</h1>
+      </div>
+      <p class="brand-sub">한 해의 목표를 9×9 지도에 펼쳐요</p>
+    </div>
+
+    <div class="actions" role="toolbar" aria-label="보드 도구">
+      <button type="button" class="chip sync-badge is-off" id="syncBadge" title="동기화 상태 — 누르면 보드 설정·백업이 열려요">
+        <span class="sync-dot" aria-hidden="true">⚪</span><span class="sync-text">연결 중…</span>
+      </button>
+      <button type="button" class="chip" id="btnCopyLink"><span aria-hidden="true">🔗</span> 보드 링크 복사</button>
+      <button type="button" class="chip" id="btnExample"><span aria-hidden="true">✨</span> 예시 채우기</button>
+      <button type="button" class="chip" id="btnBackup"><span aria-hidden="true">💾</span> 백업·복원</button>
+      <button type="button" class="chip" id="btnPrint"><span aria-hidden="true">🖨️</span> 인쇄</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap main">
+  <!-- ============ 전체 달성률 대시보드 ============ -->
+  <section class="dash" id="dash" aria-label="2027 전체 달성률 요약"></section>
+
+  <div class="print-only print-summary" id="printSummary"></div>
+
+  <!-- ============ 보드 ============ -->
+  <section class="board-section" aria-label="2027 만다라트 보드">
+    <div class="board-head">
+      <div class="view-seg mobile-only" id="viewSeg" role="tablist" aria-label="보기 방식">
+        <button type="button" data-view="zone" class="on" role="tab" aria-selected="true">구역별 보기</button>
+        <button type="button" data-view="minimap" role="tab" aria-selected="false">9×9 전체</button>
+      </div>
+      <p class="board-tip desktop-only">칸을 누르면 <b>편집</b> · 실천 계획 칸의 <b>+1</b>로 한 번에 기록 · 가운데 8칸은 바깥 블록 중심과 자동으로 이어져요</p>
+      <p class="board-tip mobile-only" id="mobileTip">칸을 누르면 편집 · 실천 계획의 <b>+1</b>로 한 번에 기록해요</p>
+    </div>
+
+    <!-- PC: 9×9 전체 보기 -->
+    <div class="board-wrap desktop-only" id="boardWrap">
+      <div class="board" id="boardPc"></div>
+    </div>
+
+    <!-- 모바일: 구역별 보기 / 9×9 미니맵 -->
+    <div class="mobile-only" id="mobileBoard">
+      <div class="zone-tabs-wrap" id="zoneTabsWrap">
+        <div class="zone-tabs" id="zoneTabs" role="tablist" aria-label="구역 선택"></div>
+      </div>
+      <div id="zoneView"></div>
+      <div id="miniView" hidden></div>
+    </div>
+  </section>
+
+  <footer class="foot" id="foot"></footer>
+</main>
+
+<!-- ============ 편집 모달 / 바텀시트 ============ -->
+<div class="backdrop" id="backdrop" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetLabel" tabindex="-1">
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
