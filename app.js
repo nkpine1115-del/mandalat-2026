@@ -259,13 +259,12 @@
     var b = state.blocks[k], st = blockStats(k);
     var has = !!b.title.trim();
     var cls = 'cell subgoal k' + k + (has ? '' : ' empty') + (st.done === 8 && st.active ? ' done' : '');
-    var go = ctx === 'zone' ? ' data-gozone="1"' : '';
-    return '<div class="' + cls + '" role="button" tabindex="0" data-kind="subgoal" data-block="' + k + '"' + go + ' aria-label="세부 목표 ' + esc(b.title || '비어 있음') + '">' +
+    return '<div class="' + cls + '" role="button" tabindex="0" data-kind="subgoal" data-block="' + k + '" aria-label="세부 목표 ' + esc(b.title || '비어 있음') + '">' +
       '<div class="c-title"><span class="c-emoji" aria-hidden="true">' + esc(b.emoji) + '</span><span class="c-sub-name">' + esc(b.title || '세부 목표 ' + (k + 1)) + '</span></div>' +
       '<div class="c-meta"><span class="c-count">' + st.pct + '%</span><span class="c-pct">' + st.done + '/8</span></div>' +
       '<div class="c-bar"><i style="width:' + st.pct + '%"></i></div>' +
       (st.done === 8 && st.active ? '<span class="c-check" title="세부 목표 완료">✓</span>' : '') +
-      (ctx === 'zone' ? '<span class="c-go" aria-hidden="true">›</span>' : '') +
+      (ctx === 'zone' ? '<button type="button" class="c-go" data-gozone="' + k + '" title="이 구역 크게 보기" aria-label="' + esc(b.title || ('세부 목표 ' + (k + 1))) + ' 구역 크게 보기">›</button>' : '') +
       '</div>';
   }
 
@@ -394,38 +393,40 @@
       '</section>';
   }
 
-  function miniPlanCell(p) {
+  function miniPlanCell(p, k, j) {
     var active = isActive(p), pct = planPct(p);
     var cls = 'mcell' + (p.done ? ' mm-done' : '') + (active ? '' : ' mm-empty');
-    var title = (p.title || '빈 실천 계획') + (active ? ' · ' + pct + '%' : '');
+    var label = (p.title || '빈 실천 계획') + (active ? ' · ' + pct + '%' : '') + ' — 눌러서 편집';
     var inner = p.done ? '<em>✓</em>' : (pct > 0 ? '<i style="height:' + pct + '%"></i>' : '');
-    return '<div class="' + cls + '" title="' + esc(title) + '" aria-hidden="true">' + inner + '</div>';
+    return '<div class="' + cls + '" role="button" tabindex="-1" data-kind="plan" data-block="' + k + '" data-plan="' + j + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' + inner + '</div>';
   }
   function renderMini() {
-    var html = '<div class="mini-head"><b>9×9 전체 미니맵</b><span>블록을 누르면 그 구역을 크게 열어요 · 색이 진할수록 진행률이 높아요</span></div><div class="mini-board">';
+    var html = '<div class="mini-head"><b>9×9 전체 미니맵</b><span>칸을 누르면 바로 편집 · 색이 진할수록 진행률이 높아요</span></div><div class="mini-board">';
     for (var i = 0; i < 9; i++) {
       var which = BLOCK_ORDER[i];
       if (which === 'C') {
-        html += '<div class="mblock center" data-goto="c">';
+        html += '<div class="mblock center">';
         for (var a = 0; a < 9; a++) {
           var q = CORE_POS[a];
           if (q === 'C') {
-            html += '<div class="mcell mm-core" title="2027 핵심 목표" aria-hidden="true"><em>★</em></div>';
+            html += '<div class="mcell mm-core" role="button" tabindex="-1" data-kind="core" aria-label="2027 핵심 목표 — 눌러서 편집" title="2027 핵심 목표"><em>★</em></div>';
           } else {
             var bb = state.blocks[q];
-            html += '<div class="mcell mm-sub" title="세부 목표 · ' + esc(bb.title || ('세부 목표 ' + (q + 1))) + '" aria-hidden="true">' + esc(bb.emoji) + '</div>';
+            var sl = '세부 목표 · ' + (bb.title || ('세부 목표 ' + (q + 1))) + ' — 눌러서 편집';
+            html += '<div class="mcell mm-sub" role="button" tabindex="-1" data-kind="subgoal" data-block="' + q + '" aria-label="' + esc(sl) + '" title="' + esc(sl) + '">' + esc(bb.emoji) + '</div>';
           }
         }
         html += '</div>';
       } else {
         var k = which;
-        html += '<div class="mblock k' + k + '" data-goto="' + k + '">';
-        for (var p = 0; p < 9; p++) {
-          if (PLAN_POS[p] === 'M') {
+        html += '<div class="mblock k' + k + '">';
+        for (var pI = 0; pI < 9; pI++) {
+          if (PLAN_POS[pI] === 'M') {
             var b = state.blocks[k], st = blockStats(k);
-            html += '<div class="mcell mm-mirror" title="세부 목표 · ' + esc(b.title || ('세부 목표 ' + (k + 1))) + ' (' + st.pct + '%)" aria-hidden="true">' + esc(b.emoji) + '</div>';
+            var ml = '세부 목표 · ' + (b.title || ('세부 목표 ' + (k + 1))) + ' (' + st.pct + '%) — 눌러서 편집';
+            html += '<div class="mcell mm-mirror" role="button" tabindex="-1" data-kind="subgoal" data-block="' + k + '" aria-label="' + esc(ml) + '" title="' + esc(ml) + '">' + esc(b.emoji) + '</div>';
           } else {
-            html += miniPlanCell(state.blocks[k].plans[PLAN_POS[p]]);
+            html += miniPlanCell(state.blocks[k].plans[PLAN_POS[pI]], k, PLAN_POS[pI]);
           }
         }
         html += '</div>';
@@ -448,8 +449,8 @@
     var tip = $('mobileTip');
     if (tip) {
       tip.innerHTML = mini
-        ? '블록을 누르면 그 구역을 크게 열어요 · <b>9×9 전체</b>를 한눈에 담은 미니맵이에요'
-        : '칸을 누르면 편집 · 실천 계획의 <b>+1</b>로 한 번에 기록해요';
+        ? '칸을 누르면 바로 편집'
+        : '누르면 편집 · <b>+1</b>로 기록';
     }
     var seg = $('viewSeg');
     if (seg) {
@@ -686,18 +687,18 @@
     var y = el.getBoundingClientRect().top + window.pageYOffset - 8;
     try { window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
   }
+  function openMiniCell(el) {
+    var kind = el.dataset.kind;
+    if (kind === 'plan') openPlanModal(Number(el.dataset.block), Number(el.dataset.plan));
+    else if (kind === 'subgoal') openSubModal(Number(el.dataset.block));
+    else if (kind === 'core') openCoreModal();
+  }
   function openCell(el) {
     var kind = el.dataset.kind;
     if (kind === 'plan') {
       openPlanModal(Number(el.dataset.block), Number(el.dataset.plan));
     } else if (kind === 'subgoal') {
-      if (el.dataset.gozone) {
-        ui.tab = Number(el.dataset.block);
-        renderMobile();
-        scrollToBoard();
-      } else {
-        openSubModal(Number(el.dataset.block));
-      }
+      openSubModal(Number(el.dataset.block));
     } else if (kind === 'core') {
       openCoreModal();
     }
@@ -784,7 +785,7 @@
           '<button type="button" class="done-toggle" id="doneToggle"></button>' +
           '<p class="hint" id="planHint"></p>' +
         '</div>' +
-        '<div class="sheet-foot"><button type="button" class="ghost danger" id="planClear">이 칸 비우기</button><button type="button" class="primary" data-close>완료</button></div>' +
+        '<div class="sheet-foot"><button type="button" class="ghost danger" id="planClear">이 칸 비우기</button><button type="button" class="ghost mobile-only-btn" data-goto-zone="plan">이 구역 크게 보기 →</button><button type="button" class="primary" data-close>완료</button></div>' +
       '</div>',
       'k' + k
     );
@@ -935,7 +936,7 @@
           '</ol>' +
           '<div class="guide-now"><span>전체 달성률 <b>' + t.pct + '%</b></span><span>완료 <b>' + t.done + '/64</b></span><span>총 실천 <b>' + t.count + '회</b></span><span>작성한 계획 <b>' + t.active + '/64</b></span></div>' +
         '</div>' +
-        '<div class="sheet-foot"><button type="button" class="primary" data-close>확인</button></div>' +
+        '<div class="sheet-foot"><button type="button" class="ghost mobile-only-btn" data-goto-zone="center">중앙 구역 크게 보기 →</button><button type="button" class="primary" data-close>확인</button></div>' +
       '</div>'
     );
     focusTitle();
@@ -1103,6 +1104,16 @@
     if (!(t instanceof Element)) return;
     var closeBtn = t.closest('[data-close]');
     if (closeBtn) { closeSheet(); return; }
+    var gz = t.closest('[data-goto-zone]');
+    if (gz) {
+      if (modal.type === 'core') ui.tab = 'c';
+      else if (modal.type === 'plan' || modal.type === 'sub') ui.tab = modal.k;
+      ui.mobileView = 'zone';
+      closeSheet();
+      renderMobile();
+      scrollToBoard();
+      return;
+    }
     if (modal.type === 'plan') {
       var step = t.closest('[data-step]');
       if (step) {
@@ -1117,14 +1128,6 @@
     } else if (modal.type === 'sub') {
       var openP = t.closest('[data-open-plan]');
       if (openP) { openPlanModal(modal.k, Number(openP.dataset.openPlan)); return; }
-      if (t.closest('[data-goto-zone]')) {
-        ui.tab = modal.k;
-        ui.mobileView = 'zone';
-        closeSheet();
-        renderMobile();
-        scrollToBoard();
-        return;
-      }
     }
   }
 
@@ -1159,6 +1162,16 @@
       scrollToBoard();
       return;
     }
+    var gozoneBtn = t.closest('[data-gozone]');
+    if (gozoneBtn) {
+      ui.tab = Number(gozoneBtn.dataset.gozone);
+      ui.mobileView = 'zone';
+      renderMobile();
+      scrollToBoard();
+      return;
+    }
+    var miniCell = t.closest('.mcell[data-kind]');
+    if (miniCell) { openMiniCell(miniCell); return; }
     var editBtn = t.closest('[data-edit]');
     if (editBtn) {
       if (editBtn.dataset.edit === 'core') openCoreModal();
