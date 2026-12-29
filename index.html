@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=1">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 
@@ -44,6 +44,7 @@
         <span class="sync-dot" aria-hidden="true">⚪</span><span class="sync-text">연결 중…</span>
       </button>
       <button type="button" class="chip" id="btnCopyLink"><span aria-hidden="true">🔗</span> 보드 링크 복사</button>
+      <button type="button" class="chip" id="btnArchive"><span aria-hidden="true">🏆</span> 보관함<span id="archChipCount"></span></button>
       <button type="button" class="chip" id="btnExample"><span aria-hidden="true">✨</span> 예시 채우기</button>
       <button type="button" class="chip" id="btnBackup"><span aria-hidden="true">💾</span> 백업·복원</button>
       <button type="button" class="chip" id="btnPrint"><span aria-hidden="true">🖨️</span> 인쇄</button>
@@ -83,6 +84,16 @@
     </div>
   </section>
 
+  <!-- ============ 달성 완료 보관함 ============ -->
+  <section class="archive-section" id="archiveSection" aria-label="달성 완료 보관함">
+    <button type="button" class="archive-head" id="archiveToggle" aria-expanded="false">
+      <span class="arch-title"><span aria-hidden="true">🏆</span> 달성 완료 보관함</span>
+      <span class="arch-count" id="archiveCount">비어 있음</span>
+      <span class="arch-caret" aria-hidden="true">▾</span>
+    </button>
+    <div class="archive-body" id="archiveBody" hidden></div>
+  </section>
+
   <footer class="foot" id="foot"></footer>
 </main>
 
@@ -94,10 +105,14 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="choice-bar" id="choiceBar" hidden role="status" aria-live="polite">
+  <span class="cb-text" id="cbText"></span>
+  <div class="cb-actions" id="cbActions"></div>
+</div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
